@@ -89,31 +89,6 @@ class DBFactory:
         return handlers[db_type]()
 
 
-# 参数解析
-# parser = argparse.ArgumentParser()
-# parser.add_argument("--mode", type=str, default="accurate")
-# parser.add_argument("--key", type=str, default="")
-# parser.add_argument("--sub", type=str, default="0,")
-# parser.add_argument("--type", type=str, default="menu,talk,nothings,rand_nothings")
-# parser.add_argument("--menu", type=str, default="")
-# parser.add_argument("--db-type", choices=['mysql', 'sqlite'], default='sqlite')
-# parser.add_argument("--db-name", default='SweetNothings.db')
-# parser.add_argument("--host", default='localhost')
-# parser.add_argument("--user", default='root')
-# parser.add_argument("--password", default='')
-# args = parser.parse_args()
-#
-# # 初始化数据库连接
-# db_handler = DBFactory.create_handler(args.db_type)
-# connection_params = {
-#     'database': args.db_name,
-#     'host': args.host,
-#     'user': args.user,
-#     'password': args.password
-# }
-# db_handler.connect(**connection_params)
-
-
 class SweetNothings:
     def __init__(self, handler, args):
         self.db = handler
@@ -144,9 +119,9 @@ class SweetNothings:
         results = self.db.execute_query(sql)
         self._display_colored_results(results)
 
-    def rand_nothings(self):
-        sql = f"""SELECT sentence FROM nothings 
-                ORDER BY {self.db.random_func} LIMIT 20"""
+    def rand_nothings(self, limit=20):
+        sql = f"""SELECT sentence FROM nothings
+                ORDER BY {self.db.random_func} LIMIT {int(limit)}"""
         results = self.db.execute_query(sql)
         self._display_colored_results(results)
 
@@ -189,17 +164,63 @@ def default_db_path():
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'SweetNothings.db')
 
 
-def parse_args():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--key", default="")
-    parser.add_argument("--type", default="menu,talk,nothings,rand_nothings")
-    parser.add_argument("--menu", default="")
+COMMANDS = ("talk", "rand", "nothings", "menu", "search")
+
+
+def _positive_int(value):
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"无效的数量: {value}")
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"数量必须 >= 1: {value}")
+    return number
+
+
+def parse_args(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # 裸关键词快捷方式: qinghua 撩妹 → qinghua search 撩妹
+    if argv and not argv[0].startswith("-") and argv[0] not in COMMANDS:
+        argv.insert(0, "search")
+
+    parser = argparse.ArgumentParser(prog="qinghua", description="土味情话 CLI")
     parser.add_argument("--db-type", choices=['mysql', 'sqlite'], default='sqlite')
     parser.add_argument("--db-name", default=default_db_path())
     parser.add_argument("--host", default='localhost')
     parser.add_argument("--user", default='root')
     parser.add_argument("--password", default='')
-    return parser.parse_args()
+
+    sub = parser.add_subparsers(dest="command")
+
+    def add_db_options(subparser):
+        # 用 SUPPRESS 避免子命令默认值覆盖写在子命令前面的全局选项
+        subparser.add_argument("--db-type", choices=['mysql', 'sqlite'], default=argparse.SUPPRESS)
+        subparser.add_argument("--db-name", default=argparse.SUPPRESS)
+        subparser.add_argument("--host", default=argparse.SUPPRESS)
+        subparser.add_argument("--user", default=argparse.SUPPRESS)
+        subparser.add_argument("--password", default=argparse.SUPPRESS)
+
+    p_talk = sub.add_parser("talk", help="搜话术（默认命令）")
+    add_db_options(p_talk)
+    p_talk.add_argument("keyword", nargs="?", default="")
+
+    p_rand = sub.add_parser("rand", help="随机情话")
+    add_db_options(p_rand)
+    p_rand.add_argument("count", nargs="?", type=_positive_int, default=20)
+
+    p_nothings = sub.add_parser("nothings", help="搜土味情话")
+    add_db_options(p_nothings)
+    p_nothings.add_argument("keyword", nargs="?", default="")
+
+    p_menu = sub.add_parser("menu", help="查看分类；menu <序号|分类名> 查看该分类话术")
+    add_db_options(p_menu)
+    p_menu.add_argument("category", nargs="?", default="")
+
+    p_search = sub.add_parser("search", help="同时搜情话和话术")
+    add_db_options(p_search)
+    p_search.add_argument("keyword")
+
+    return parser.parse_args(argv)
 
 
 def main():
@@ -214,16 +235,36 @@ def main():
     )
 
     app = SweetNothings(db_handler, args)
+    command = args.command or "talk"
 
-    for func_type in args.type.split(','):
-        if func_type == 'menu':
-            app.query_menu()
-        elif func_type == 'talk':
+    if command == "talk":
+        args.key = getattr(args, "keyword", "")
+        if args.key:
             app.query_talk()
-        elif func_type == 'nothings':
-            app.nothings()
-        elif func_type == 'rand_nothings':
-            app.rand_nothings()
+        else:
+            app.query_menu()
+    elif command == "rand":
+        app.rand_nothings(args.count)
+    elif command == "nothings":
+        args.key = args.keyword
+        app.nothings()
+    elif command == "menu":
+        if args.category:
+            if args.category.isdigit():
+                index = int(args.category)
+                if not 1 <= index <= len(app.paster_cat_names):
+                    db_handler.close()
+                    raise SystemExit(f"分类序号超出范围: {args.category}（共 {len(app.paster_cat_names)} 个）")
+                args.key = app.paster_cat_names[index - 1]
+            else:
+                args.key = args.category
+            app.query_talk()
+        else:
+            app.query_menu()
+    elif command == "search":
+        args.key = args.keyword
+        app.nothings()
+        app.query_talk()
 
     db_handler.close()
 

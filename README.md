@@ -27,16 +27,19 @@ curl -sL https://raw.githubusercontent.com/lirixiang/mac-tools/master/install.sh
 
 ```bash
 # 随机 20 条情话
-qinghua --type=rand_nothings
+qinghua rand
 
 # 查看 80 个分类
-qinghua --type=menu
+qinghua menu
 
 # 按关键词搜话术
-qinghua --type=talk --key=撩妹
+qinghua talk 撩妹
 
 # 搜土味情话
-qinghua --type=nothings --key=月亮
+qinghua nothings 月亮
+
+# 同时搜情话和话术
+qinghua search 月亮
 
 # 快捷方式
 情话

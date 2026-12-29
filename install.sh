@@ -56,7 +56,7 @@ try_install_binary() {
     fi
     chmod +x "$target"
     # 验证能真正运行（防止下载到错误页面或损坏文件）
-    if ! "$target" --type=menu >/dev/null 2>&1; then
+    if ! "$target" menu >/dev/null 2>&1; then
         rm -rf "$tmp"
         return 1
     fi
@@ -143,15 +143,15 @@ if [ -n "$SHELL_RC" ]; then
     if ! grep -q 'alias 情话' "$SHELL_RC" 2>/dev/null; then
         echo '' >> "$SHELL_RC"
         echo '# 土味情话' >> "$SHELL_RC"
-        echo 'alias 情话="qinghua --type=rand_nothings"' >> "$SHELL_RC"
+        echo 'alias 情话="qinghua rand"' >> "$SHELL_RC"
         info "已添加 alias: 情话"
     fi
 
     # 开终端自动显示情话
-    if ! grep -q 'rand_nothings' "$SHELL_RC" 2>/dev/null; then
+    if ! grep -q 'qinghua rand' "$SHELL_RC" 2>/dev/null; then
         echo '' >> "$SHELL_RC"
         echo '# 开终端自动来一波土味情话' >> "$SHELL_RC"
-        echo 'qinghua --type=rand_nothings 2>/dev/null' >> "$SHELL_RC"
+        echo 'qinghua rand 2>/dev/null' >> "$SHELL_RC"
         info "已配置开终端自动显示情话"
     fi
 fi
@@ -163,11 +163,11 @@ echo -e "${GREEN} 安装完成！${NC}"
 echo -e "${GREEN}════════════════════════════════════════${NC}"
 echo ''
 echo -e " 使用方法:"
-echo -e "   ${MAGENTA}qinghua --type=rand_nothings${NC}   随机 20 条情话"
-echo -e "   ${MAGENTA}qinghua --type=menu${NC}            查看 80 个分类"
-echo -e "   ${MAGENTA}qinghua --type=talk --key=撩妹${NC} 按关键词搜话术"
-echo -e "   ${MAGENTA}qinghua --type=nothings --key=月亮${NC} 搜土味情话"
-echo -e "   ${MAGENTA}情话${NC}                           随机情话快捷方式"
+echo -e "   ${MAGENTA}qinghua rand${NC}              随机 20 条情话"
+echo -e "   ${MAGENTA}qinghua menu${NC}              查看 80 个分类"
+echo -e "   ${MAGENTA}qinghua talk 撩妹${NC}         按关键词搜话术"
+echo -e "   ${MAGENTA}qinghua nothings 月亮${NC}     搜土味情话"
+echo -e "   ${MAGENTA}情话${NC}                      随机情话快捷方式"
 echo ''
 if [ -n "$SHELL_RC" ]; then
     echo -e " 重启终端或执行 ${YELLOW}source $SHELL_RC${NC} 立即生效"
@@ -176,5 +176,5 @@ echo ''
 
 # 来一条尝尝鲜
 echo -e "${MAGENTA}── 先来一条尝尝鲜 ──${NC}"
-"$BIN_LINK" --type=rand_nothings 2>/dev/null | head -1
+"$BIN_LINK" rand 2>/dev/null | head -1
 echo ''
