@@ -2,6 +2,7 @@ import sqlite3
 import argparse
 import os
 import random
+import sys
 from abc import ABC, abstractmethod
 
 
@@ -182,13 +183,19 @@ class SweetNothings:
 
 
 # 命令行参数解析
+def default_db_path():
+    if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
+        return os.path.join(sys._MEIPASS, 'SweetNothings.db')
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'SweetNothings.db')
+
+
 def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("--key", default="")
     parser.add_argument("--type", default="menu,talk,nothings,rand_nothings")
     parser.add_argument("--menu", default="")
     parser.add_argument("--db-type", choices=['mysql', 'sqlite'], default='sqlite')
-    parser.add_argument("--db-name", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'SweetNothings.db'))
+    parser.add_argument("--db-name", default=default_db_path())
     parser.add_argument("--host", default='localhost')
     parser.add_argument("--user", default='root')
     parser.add_argument("--password", default='')
