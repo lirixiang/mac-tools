@@ -23,7 +23,7 @@
 
 ## 方案
 
-- **PyInstaller `--onefile`**（选中）：成熟、最简单，依赖全打进去，启动稍慢（解压到临时目录）无妨
+- **PyInstaller `--onedir`**（选中）：成熟、最简单，依赖全打进去；不每次解压到临时目录，macOS 上启动 ~0.03s（onefile 每次 ~2.5s，因重复解压+临时目录内 dylib 校验）
 - Nuitka：真原生编译、启动快，但构建耗时长、需要 C 编译器，对本小工具过重
 - zipapp / shiv：仍依赖系统 Python，不符合无 Python 运行的目标
 

@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 # ─── 本地打包 qinghua 单文件二进制 ───
-# 用法: ./build.sh  → 输出 dist/qinghua
+# 用法: ./build.sh  → 输出 dist/qinghua/（onedir 目录）
 # 依赖安装到 .build-venv（临时构建环境，不污染项目 venv）
 
 BUILD_VENV=".build-venv"
@@ -27,5 +27,5 @@ echo "[*] PyInstaller 版本: $("$PY" -m PyInstaller --version)"
 "$PY" -m PyInstaller --clean --noconfirm qinghua.spec
 
 echo ""
-ls -lh dist/qinghua
-echo "[✓] 构建完成: dist/qinghua"
+ls -lh dist/qinghua/qinghua; du -sh dist/qinghua
+echo "[✓] 构建完成: dist/qinghua/qinghua"

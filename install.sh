@@ -32,6 +32,9 @@ cat << 'BANNER'
 BANNER
 echo -e "${NC}"
 
+# 预编译产物为 onedir 目录压缩包，解压到 $BUNDLE_DIR（内含可执行文件 qinghua 和 _internal/）
+BUNDLE_DIR="$HOME/.local/share/qinghua"
+
 # ─── 尝试下载预编译二进制 ───
 # 成功返回 0（已安装到 $BIN_LINK），任何失败返回 1
 try_install_binary() {
@@ -39,18 +42,29 @@ try_install_binary() {
     os="$(uname -s)"
     arch="$(uname -m)"
     case "$os:$arch" in
-        Darwin:arm64)   asset="qinghua-macos-arm64" ;;
-        Darwin:x86_64)  asset="qinghua-macos-x86_64" ;;
-        Linux:x86_64)   asset="qinghua-linux-x86_64" ;;
+        Darwin:arm64)   asset="qinghua-macos-arm64.tar.gz" ;;
+        Darwin:x86_64)  asset="qinghua-macos-x86_64.tar.gz" ;;
+        Linux:x86_64)   asset="qinghua-linux-x86_64.tar.gz" ;;
         *) return 1 ;;
     esac
 
     command -v curl >/dev/null 2>&1 || return 1
+    command -v tar  >/dev/null 2>&1 || return 1
 
     local tmp
     tmp="$(mktemp -d)"
-    local target="$tmp/$BIN_NAME"
-    if ! curl -fsSL --connect-timeout 10 --max-time 120 "$RELEASE_BASE/$asset" -o "$target" 2>/dev/null; then
+    local archive="$tmp/$asset"
+    if ! curl -fsSL --connect-timeout 10 --max-time 120 "$RELEASE_BASE/$asset" -o "$archive" 2>/dev/null; then
+        rm -rf "$tmp"
+        return 1
+    fi
+    # 解压后目录结构应为 $tmp/qinghua/qinghua
+    if ! tar -xzf "$archive" -C "$tmp" 2>/dev/null; then
+        rm -rf "$tmp"
+        return 1
+    fi
+    local target="$tmp/$BIN_NAME/$BIN_NAME"
+    if [ ! -f "$target" ]; then
         rm -rf "$tmp"
         return 1
     fi
@@ -61,10 +75,13 @@ try_install_binary() {
         return 1
     fi
 
-    mkdir -p "$(dirname "$BIN_LINK")"
-    mv "$target" "$BIN_LINK"
+    mkdir -p "$(dirname "$BIN_LINK")" "$(dirname "$BUNDLE_DIR")"
+    rm -rf "$BUNDLE_DIR"
+    mv "$tmp/$BIN_NAME" "$BUNDLE_DIR"
+    rm -f "$BIN_LINK"
+    ln -sf "$BUNDLE_DIR/$BIN_NAME" "$BIN_LINK"
     rm -rf "$tmp"
-    info "已下载 $asset 到 $BIN_LINK"
+    info "已下载 ${asset} 到 ${BUNDLE_DIR}（链接: ${BIN_LINK}）"
     return 0
 }
 
@@ -88,7 +105,7 @@ else
 
     # ─── 克隆/更新仓库 ───
     if [ -d "$INSTALL_DIR" ]; then
-        info "已存在 $INSTALL_DIR，拉取最新代码..."
+        info "已存在 ${INSTALL_DIR}，拉取最新代码..."
         cd "$INSTALL_DIR" && git pull --ff-only origin "$BRANCH" 2>/dev/null || true
     else
         info "克隆仓库到 $INSTALL_DIR..."

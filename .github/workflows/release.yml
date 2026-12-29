@@ -37,20 +37,21 @@ jobs:
       - name: Build
         run: pyinstaller --clean --noconfirm qinghua.spec
 
-      - name: Rename binary
+      - name: Archive bundle
         shell: bash
         run: |
+          cd dist
           if [ "${{ runner.os }}" = "Windows" ]; then
-            mv dist/qinghua.exe "dist/qinghua-${{ matrix.platform }}.exe"
+            python -c "import shutil; shutil.make_archive('qinghua-${{ matrix.platform }}', 'zip', '.', 'qinghua')"
           else
-            mv dist/qinghua "dist/qinghua-${{ matrix.platform }}"
+            tar -czf "qinghua-${{ matrix.platform }}.tar.gz" qinghua
           fi
-          ls -lh dist/
+          ls -lh
 
       - uses: actions/upload-artifact@v4
         with:
           name: qinghua-${{ matrix.platform }}
-          path: dist/qinghua-${{ matrix.platform }}*
+          path: dist/qinghua-${{ matrix.platform }}.*
 
   release:
     needs: build

@@ -1,4 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
+# onedir 打包：输出 dist/qinghua/ 目录（含 qinghua 可执行文件与 _internal/）
+# 相比 onefile，启动无需每次解压到临时目录，避免 macOS 对临时目录内动态库的
+# 重复校验，终端启动耗时从 ~2.5s 降到 ~0.03s。
 
 a = Analysis(
     ['talk_art.py'],
@@ -11,26 +14,33 @@ a = Analysis(
     runtime_hooks=[],
     excludes=['tkinter', 'pytest', 'pytest_asyncio', '_pytest'],
     noarchive=False,
+    optimize=0,
 )
 pyz = PYZ(a.pure)
 
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
     [],
+    exclude_binaries=True,
     name='qinghua',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=False,
-    upx_exclude=[],
-    runtime_tmpdir=None,
+    upx=True,
     console=True,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+)
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=True,
+    upx_exclude=[],
+    name='qinghua',
 )
