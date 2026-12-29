@@ -8,7 +8,20 @@
 curl -sL https://raw.githubusercontent.com/lirixiang/mac-tools/master/install.sh | bash
 ```
 
-需要 `git` 和 `python3`，脚本会自动处理虚拟环境和 PATH 配置。
+自动下载对应平台的预编译二进制（macOS arm64 / x86_64、Linux x86_64、Windows x86_64），**无需安装 Python**。
+没有可用 Release 或平台不支持时，自动回退到源码安装（需要 `git` 和 `python3`，脚本会处理虚拟环境和 PATH 配置）。
+
+## 下载二进制
+
+在 [Releases](https://github.com/lirixiang/mac-tools/releases) 页面下载对应平台的 `qinghua-*`，`chmod +x` 后放进 PATH 即可。
+
+## 本地打包
+
+```bash
+./build.sh          # 输出 dist/qinghua（PyInstaller 单文件，内嵌数据库）
+```
+
+跨平台打包由 GitHub Actions 完成：推送 `v*` tag 会自动构建并发布 Release。
 
 ## 使用方法
 
