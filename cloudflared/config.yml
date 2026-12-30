@@ -1,0 +1,8 @@
+tunnel: bc80dc60-1a11-4bfa-8029-391350bf3e3b
+credentials-file: /Users/ivan/Desktop/project/mac-tools/cloudflared/credentials.json
+protocol: http2
+
+ingress:
+  - hostname: qinghua.synovixlabs.com
+    service: http://127.0.0.1:8765
+  - service: http_status:404

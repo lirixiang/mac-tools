@@ -30,5 +30,18 @@ __pycache__/
 
 # PyInstaller 构建产物
 .build-venv/
-build/
-dist/
+/build/
+/dist/
+
+# 前端依赖
+node_modules/
+
+# 本地进程 pid / 日志
+.run/
+
+# Cloudflare Tunnel 凭据（敏感）
+cloudflared/credentials.json
+*.pem
+
+# 去重脚本自动生成的时间戳备份
+*.bak

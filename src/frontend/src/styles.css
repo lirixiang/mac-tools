@@ -1,0 +1,69 @@
+:root {
+  --bg: #fff7f9; --card: #ffffff; --text: #2b2b2b; --muted: #9a8a90;
+  --accent: #e0457b; --accent-soft: #fde3ec; --line: #f3d6df;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1619; --card: #282025; --text: #f2e9ec; --muted: #a39297;
+    --accent: #ff6b9a; --accent-soft: #44212e; --line: #3d2d34;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+       font: 15px/1.6 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+h1 { font-size: 22px; margin: 0; flex: 1; }
+.searchbar { display: flex; gap: 8px; position: sticky; top: 0; padding: 8px 0;
+             background: var(--bg); z-index: 2; }
+input[type=search] { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 16px; outline: none; }
+input[type=search]:focus { border-color: var(--accent); }
+button { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-size: 14px; cursor: pointer; white-space: nowrap; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover { opacity: .9; color: #fff; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line);
+        background: var(--card); font-size: 13px; cursor: pointer; white-space: nowrap; color: var(--muted); }
+.chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.section-title { font-size: 13px; color: var(--muted); margin: 18px 0 8px; letter-spacing: .05em; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px 14px; margin-bottom: 10px; position: relative; cursor: pointer;
+        transition: border-color .15s; white-space: pre-wrap; word-break: break-word; }
+.card:hover { border-color: var(--accent); }
+.card .meta { font-size: 12px; color: var(--accent); margin-bottom: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
+.card .meta .tag { background: var(--accent-soft); padding: 1px 8px; border-radius: 999px; }
+.card .copy { position: absolute; top: 8px; right: 8px; font-size: 12px; color: var(--muted);
+              opacity: 0; transition: opacity .15s; }
+.card:hover .copy { opacity: 1; }
+.empty { color: var(--muted); text-align: center; padding: 40px 0; }
+.loading { color: var(--muted); font-size: 13px; padding: 4px 2px; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+         background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 999px;
+         font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.show { opacity: .92; }
+.count { font-size: 12px; color: var(--muted); margin-left: 6px; }
+.hl { background: transparent; color: #d61f3d; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .hl { color: #ff7a92; }
+}
+.logout { font-size: 12px; padding: 6px 10px; }
+
+/* ─── 登录页 ─── */
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.login-card { width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--line);
+              border-radius: 16px; padding: 28px 24px; display: flex; flex-direction: column; gap: 12px;
+              box-shadow: 0 12px 32px rgba(224, 69, 123, .10); }
+.login-card h1 { font-size: 20px; text-align: center; margin: 0; }
+.login-hint { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 4px; }
+.login-card input { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line);
+                    background: var(--bg); color: var(--text); font-size: 16px; outline: none; }
+.login-card input:focus { border-color: var(--accent); }
+.login-card button { padding: 10px 14px; }
+.login-error { color: #d61f3d; font-size: 13px; text-align: center; }
+@media (prefers-color-scheme: dark) {
+  .login-error { color: #ff7a92; }
+}

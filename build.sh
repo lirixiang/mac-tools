@@ -15,12 +15,22 @@ if command -v uv >/dev/null 2>&1; then
         uv venv --python 3.12 "$BUILD_VENV" >/dev/null 2>&1 || uv venv "$BUILD_VENV" >/dev/null 2>&1
     fi
     uv pip install --python "$PY" -q pyinstaller >/dev/null
+    uv pip install --python "$PY" -q -e . >/dev/null 2>&1 || uv pip install --python "$PY" -q fastapi uvicorn >/dev/null
 else
     if [ ! -x "$PY" ]; then
         echo "[*] 创建构建环境..."
         python3 -m venv "$BUILD_VENV"
     fi
     "$BUILD_VENV/bin/pip" install -q --upgrade pyinstaller
+    "$BUILD_VENV/bin/pip" install -q -e . >/dev/null 2>&1 || "$BUILD_VENV/bin/pip" install -q fastapi uvicorn
+fi
+
+echo "[*] 构建前端 (src/frontend)..."
+if command -v npm >/dev/null 2>&1; then
+    (cd src/frontend && npm ci --no-audit --no-fund >/dev/null && npm run build)
+else
+    echo "[!] 未找到 npm，跳过前端构建"
+    [ -f src/frontend/dist/index.html ] || { echo "[✗] 缺少 src/frontend/dist，请安装 Node.js 后重试"; exit 1; }
 fi
 
 echo "[*] PyInstaller 版本: $("$PY" -m PyInstaller --version)"

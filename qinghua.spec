@@ -4,11 +4,25 @@
 # 重复校验，终端启动耗时从 ~2.5s 降到 ~0.03s。
 
 a = Analysis(
-    ['talk_art.py'],
-    pathex=[],
+    ['src/cli/main.py'],
+    pathex=['.'],
     binaries=[],
-    datas=[('SweetNothings.db', '.')],
-    hiddenimports=[],
+    datas=[
+        ('SweetNothings.db', '.'),
+        ('src/frontend/dist', 'frontend'),
+    ],
+    hiddenimports=[
+        'uvicorn.logging',
+        'uvicorn.loops',
+        'uvicorn.loops.auto',
+        'uvicorn.protocols',
+        'uvicorn.protocols.http',
+        'uvicorn.protocols.http.auto',
+        'uvicorn.protocols.websockets',
+        'uvicorn.protocols.websockets.auto',
+        'uvicorn.lifespan',
+        'uvicorn.lifespan.on',
+    ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

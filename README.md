@@ -45,6 +45,17 @@ qinghua search 月亮
 情话
 ```
 
+### 本地网页界面
+
+```bash
+qinghua serve                 # 启动并自动打开浏览器 http://127.0.0.1:8765/
+qinghua serve --port 9000     # 换端口
+qinghua serve --listen 0.0.0.0  # 允许同一局域网的手机等设备访问
+qinghua serve --no-open       # 不自动打开浏览器
+```
+
+网页里可以搜索情话和话术、随机抽 20 条、按分类浏览，点击结果即可复制。
+
 ## 手动安装
 
 ```bash
@@ -55,6 +66,58 @@ python3 -m venv .venv
 
 # 添加到 PATH
 export PATH="$HOME/.mac-tools/.venv/bin:$PATH"
+```
+
+## 项目结构
+
+```
+src/
+  frontend/    # React + TypeScript + Vite 网页界面（构建产物在 src/frontend/dist）
+  backend/     # FastAPI 接口与 SQLite 数据层
+  cli/         # 命令行入口（argparse）及维护脚本
+cloudflared/   # Cloudflare Tunnel 配置（credentials.json 不入库）
+```
+
+## 常用命令
+
+```bash
+make help          # 查看所有目标
+make install       # 安装 Python / 前端依赖
+make dev-backend   # 后端热重载（8765）
+make dev-frontend  # 前端热更新（Vite）
+make up            # 后台启动本地服务 + Cloudflare Tunnel
+make down          # 停止
+make build         # PyInstaller 打包
+make docker-up     # Docker 方式运行 app + tunnel
+```
+
+## 通过 Cloudflare 暴露
+
+本机直接运行（配置：`cloudflared/config.yml`）：
+
+```bash
+make up            # 等价于 serve + tunnel 后台启动
+```
+
+Docker 方式（配置：`cloudflared/config.docker.yml`，tunnel → app:8765）：
+
+```bash
+make docker-up
+```
+
+公网地址：<https://qinghua.synovixlabs.com/>
+
+## 开发
+
+```bash
+# 后端（http://127.0.0.1:8765）
+uv run uvicorn src.backend.main:app --reload --port 8765
+
+# 前端热更新（/api 代理到 8765）
+cd src/frontend && npm install && npm run dev
+
+# 前端生产构建
+cd src/frontend && npm run build
 ```
 
 ## 数据

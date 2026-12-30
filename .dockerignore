@@ -1,0 +1,23 @@
+.git
+.gitignore
+.github
+.venv
+.build-venv
+build
+dist
+.run
+__pycache__
+*.pyc
+*.egg-info
+.DS_Store
+
+# 前端依赖与构建产物（镜像内重新构建）
+node_modules
+src/frontend/dist
+
+# 数据源文件与隧道凭据（不需要进镜像）
+resources
+books
+docs
+cloudflared/credentials.json
+*.pem

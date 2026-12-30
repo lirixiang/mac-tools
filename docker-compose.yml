@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    image: qinghua:latest
+    container_name: qinghua
+    restart: unless-stopped
+    expose:
+      - "8765"
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: qinghua-tunnel
+    restart: unless-stopped
+    command: tunnel --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./cloudflared/config.docker.yml:/etc/cloudflared/config.yml:ro
+      - ./cloudflared/credentials.json:/etc/cloudflared/credentials.json:ro
+    depends_on:
+      - app

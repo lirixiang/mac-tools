@@ -1,0 +1,9 @@
+# 容器内使用：tunnel → app:8765
+tunnel: bc80dc60-1a11-4bfa-8029-391350bf3e3b
+credentials-file: /etc/cloudflared/credentials.json
+protocol: http2
+
+ingress:
+  - hostname: qinghua.synovixlabs.com
+    service: http://app:8765
+  - service: http_status:404
